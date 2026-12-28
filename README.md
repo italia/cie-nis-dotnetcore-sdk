@@ -150,19 +150,15 @@ Some combinations of card and reader occasionally return wrong bytes. When a ver
 
 If `Diagnostics` is often filled in, keep the card still on the reader and try a different reader or driver. When you report a problem, include the error message, the ATR and `Diagnostics`, but **never the NIS**.
 
-## Build and test
+## Build
 
 ```
 dotnet build CIE.sln -c Release
-dotnet test CIE.sln
 ```
-
-The automated tests use made-up data and a simulated card, so they need neither a reader nor a CIE.
 
 | Folder | Content |
 |---|---|
 | `CIE.NIS.SDK` | The library |
-| `CIE.NIS.SDK.Tests` | Automated tests |
 | `Test` | Console example |
 
 To publish the example for a computer without .NET installed, choose its [runtime identifier](https://learn.microsoft.com/dotnet/core/rid-catalog):
