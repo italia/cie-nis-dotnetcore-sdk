@@ -51,9 +51,8 @@ namespace Test
         }
 
         public static void ShowResult(object sender, Nis e)
-        {
-            // Solo le ultime 3 cifre, così puoi mandarmi il log
-            var code = e.Code.Length > 3 ? "***" + e.Code[^3..] : "***";
+        {            
+            var code = e.Code;
             Console.WriteLine(e.IsValid
                 ? $"NIS {code} verified"
                 : "NIS is not valid: " + e.InvalidReason);
