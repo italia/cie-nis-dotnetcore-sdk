@@ -1,4 +1,5 @@
 ﻿using CIE.NIS.SDK;
+using CIE.NIS.SDK.Models;
 using System;
 using System.Collections.Generic;
 
@@ -23,7 +24,7 @@ namespace Test
             }               
         }
 
-        public static void ListenerStarted(object sender, List<string> e)
+        public static void ListenerStarted(object sender, string[] e)
         {
             foreach (var reader in e)
             {
@@ -45,14 +46,20 @@ namespace Test
         public static void ThrowException(object sender, Exception e)
         {
             Console.WriteLine(e.Message);
+            if (e.Data["ATR"] != null)
+                Console.WriteLine("Chip (ATR): " + e.Data["ATR"]);
         }
 
-        public static void ShowResult(object sender, string e)
+        public static void ShowResult(object sender, Nis e)
         {
-            if (e != null)
-                Console.WriteLine($"NIS {e} verified");
-            else
-                Console.WriteLine("NIS is not valid");            
-        }        
+            // Solo le ultime 3 cifre, così puoi mandarmi il log
+            var code = e.Code.Length > 3 ? "***" + e.Code[^3..] : "***";
+            Console.WriteLine(e.IsValid
+                ? $"NIS {code} verified"
+                : "NIS is not valid: " + e.InvalidReason);
+            Console.WriteLine("Chip (ATR): " + Convert.ToHexString(e.Atr ?? []));
+            if (e.Diagnostics != null)
+                Console.WriteLine("Diagnostics: " + e.Diagnostics);
+        }
     }
 }
