@@ -1,10 +1,9 @@
-﻿
-namespace CIE.NIS.SDK.Extensions
-{    
-    using System;
-    using System.Security.Cryptography;
-    using System.Text;   
+﻿using System;
+using System.Security.Cryptography;
+using System.Text;
 
+namespace CIE.NIS.SDK.Extensions
+{ 
     public static class ByteArrayExtension
     {        
         public static byte[] SubArray(this byte[] source, int offset, int length)
@@ -109,7 +108,20 @@ namespace CIE.NIS.SDK.Extensions
         }
         public static byte[] ToMessageDigest(this byte[] source, string algo)
         {
-            return HashAlgorithm.Create(algo).ComputeHash(source);
+            HashAlgorithm hash = algo.ToUpperInvariant() switch
+            {
+                "SHA1" => SHA1.Create(),
+                "SHA256" => SHA256.Create(),
+                "SHA384" => SHA384.Create(),
+                "SHA512" => SHA512.Create(),
+                "MD5" => MD5.Create(),
+                _ => throw new ArgumentException($"Unsupported algorithm: {algo}", nameof(algo))
+            };
+
+            using (hash)
+            {
+                return hash.ComputeHash(source);
+            }
         }
     }
 }

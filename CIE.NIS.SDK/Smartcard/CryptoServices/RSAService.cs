@@ -1,8 +1,8 @@
-﻿
+﻿using System;
+using System.Security.Cryptography;
+
 namespace CIE.NIS.SDK.Smartcard.CryptoServices
-{    
-    using System;
-    using System.Security.Cryptography;
+{   
     using Extensions;
     using Infrastructure;
 
@@ -17,6 +17,10 @@ namespace CIE.NIS.SDK.Smartcard.CryptoServices
         }
         public bool CheckSHA1withRSAEncryption(byte[] data, byte[] toSign)
         {
+            return CheckRSAEncryption(data, toSign, "SHA1");
+        }
+        public bool CheckRSAEncryption(byte[] data, byte[] toSign, string hashAlgo)
+        {
             byte[] signature;
             // Use public key of DS certificate to perform an RSA operation
             using (var rsa = RSA.Create())
@@ -28,9 +32,9 @@ namespace CIE.NIS.SDK.Smartcard.CryptoServices
                     );                
             }
             //Remove algorithm from signature            
-            signature = signature.RemoveHashAlgorithm("SHA1");
+            signature = signature.RemoveHashAlgorithm(hashAlgo);
             //Calculate message digest and compare it with signature                        
-            var digestSignature = toSign.ToMessageDigest("SHA1");
+            var digestSignature = toSign.ToMessageDigest(hashAlgo);
             if (digestSignature.ToHexString() != signature.ToHexString())
                 return false; // SOD sign wrong
 
@@ -62,13 +66,11 @@ namespace CIE.NIS.SDK.Smartcard.CryptoServices
             // quindi il passo "Set the leftmost 8emLen - emBits bits of the leftmost octet in DB to zero." 
             // richiede di impostare a 0 il bit più a sinistra
             DB[0] &= 0x7F;
-            var hayStackPos = maskedDB.Length - mask.DigestSize - 1;
-            for (int i = 0; i < hayStackPos; i++)
-                if (DB[i] != 0)
-                    return false;
-            if (DB[(int)(hayStackPos)] != 1)
+            // DB = 00 ... 00 || 01 || salt. The length of the salt is chosen by the signer
+            var separator = Array.FindIndex(DB, b => b != 0);
+            if (separator < 0 || DB[separator] != 1)
                 return false;
-            var salt = DB.Right(mask.DigestSize);
+            var salt = DB.Right(DB.Length - separator - 1);
 
             //Calculate message digest and compare it with signature                        
             var digestSignature = toSign.ToMessageDigest(hashAlgo);

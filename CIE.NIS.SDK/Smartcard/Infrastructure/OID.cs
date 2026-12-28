@@ -1,8 +1,8 @@
-﻿
+﻿using System;
+using System.IO;
+
 namespace CIE.NIS.SDK.Smartcard.Infrastructure
-{
-    using System;
-    using System.IO;
+{   
     public static class OID
     {
         public static string OIDsignedData { get { return "1.2.840.113549.1.7.2"; } }
@@ -93,6 +93,9 @@ namespace CIE.NIS.SDK.Smartcard.Infrastructure
             v = 0;
             while (true)
             {
+                // Without this check a wrong last byte would make the loop endless
+                if (bt.Position >= bt.Length)
+                    throw new Exception("incomplete value");
                 b = (byte)bt.ReadByte();
                 i++;
                 v <<= 7;

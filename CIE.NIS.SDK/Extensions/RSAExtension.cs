@@ -1,13 +1,14 @@
-﻿
+﻿using System;
+using System.Numerics;
+using System.Security.Cryptography;
+
 namespace CIE.NIS.SDK.Extensions
-{
-    using System;
-    using System.Numerics;
-    using System.Security.Cryptography;        
+{          
     public static class RSAExtension
     {
         private static byte[] SHA1Algo = new byte[] { 0x30, 0x21, 0x30, 0x09, 0x06, 0x05, 0x2b, 0x0e, 0x03, 0x02, 0x1a, 0x05, 0x00, 0x04, 0x14 };
         private static byte[] SHA256Algo = new byte[] { 0x30, 0x31, 0x30, 0x0D, 0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x01, 0x05, 0x00, 0x04, 0x20 };
+        private static byte[] SHA512Algo = new byte[] { 0x30, 0x51, 0x30, 0x0D, 0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x03, 0x05, 0x00, 0x04, 0x40 };
                 
         public static byte[] PureRSA(this RSA rsa, byte[] data, byte[] modulus, byte[] exp)
         {
@@ -30,6 +31,9 @@ namespace CIE.NIS.SDK.Extensions
                     break;
             if (i > 0)
                 modulus = modulus.SubArray(i, modulus.Length - i);
+
+            if (modulus.Length == 0 || exp.Length == 0 || data.Length == 0)
+                throw new Exception("RSA key or signature not valid");
 
             //Set length of modulus for future filler operation
             var modulusLength = modulus.Length;
@@ -58,7 +62,7 @@ namespace CIE.NIS.SDK.Extensions
              * n --> modulus
              */
             var y = new BigInteger(data);
-            var c = new BigInteger(exp);
+            var c = new BigInteger(exp, isUnsigned: true);
             var n = new BigInteger(modulus);
             //Compute RSA
             var x = BigInteger.ModPow(y, c, n);
@@ -67,9 +71,9 @@ namespace CIE.NIS.SDK.Extensions
             byte[] octS = x.ToByteArray();
             //Reverse data 
             octS = octS.Reverse();
-            //Normalize data
+            //Remove leading zeros of the result (sign byte added by BigInteger)
             for (i = 0; i < octS.Length; i++)
-                if (data[i] != 0)
+                if (octS[i] != 0)
                     break;
             if (i != 0)
                 octS = octS.SubArray(i, octS.Length - i);
@@ -134,6 +138,9 @@ namespace CIE.NIS.SDK.Extensions
                     break;
                 case "SHA256":
                     algo = SHA256Algo;
+                    break;
+                case "SHA512":
+                    algo = SHA512Algo;
                     break;
                 default:
                     throw new Exception("Algorithm not supported");

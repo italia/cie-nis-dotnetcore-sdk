@@ -1,9 +1,9 @@
-﻿
+﻿using System;
+using System.Linq;
+using System.Security.Cryptography;
+
 namespace CIE.NIS.SDK.Extensions
 {
-    using System;
-    using System.Linq;
-
     public static class ByteArrayOperations
     {
         public static byte[] Combine(params byte[][] arrays)
@@ -19,9 +19,8 @@ namespace CIE.NIS.SDK.Extensions
         }
         public static byte[] GenerateRandomByteArray(int size)
         {
-            var result = new byte[size];
-            new Random(1).NextBytes(result);
-            return result;
+            //The challenge must be unpredictable, otherwise a recorded answer could be replayed
+            return RandomNumberGenerator.GetBytes(size);
         }
     }
 }

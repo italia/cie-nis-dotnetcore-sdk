@@ -1,8 +1,9 @@
-﻿
+﻿using System;
+
 namespace CIE.NIS.SDK.Smartcard.Infrastructure
-{
-    using System;
+{    
     using Extensions;
+
     public class MGF1 : IMaskAlgo
     {
         private readonly string _hashAlgo;

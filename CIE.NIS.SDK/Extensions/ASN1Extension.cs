@@ -1,8 +1,9 @@
-﻿
+﻿using System;
+using System.Text;
+
 namespace CIE.NIS.SDK.Extensions
 {
-    using System;
-    using System.Text;
+    using CIE.NIS.SDK.Smartcard.Infrastructure;
     using Smartcard;
 
     public static class ASN1Extension
@@ -12,7 +13,7 @@ namespace CIE.NIS.SDK.Extensions
             ASN1Tag tag = asn1;
             foreach(var idx in sequence)
             {
-                tag = tag.children[idx];
+                tag = tag.Child(idx);
             }
             return tag;
         }
